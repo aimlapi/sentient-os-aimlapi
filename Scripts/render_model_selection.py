@@ -39,7 +39,7 @@ enum Verdict { case survivor, junk, sensitive }
     static var current: Self = .chatgpt
 }
 @MainActor enum CustomProvider {
-    enum Preset: String { case openRouter, lmStudio, custom
+    enum Preset: String { case openRouter, aimlapi, lmStudio, custom
         var defaultBaseURL: String { "http://localhost:1234/v1" }
     }
     static let presetKey = "fixture.preset", baseURLKey = "fixture.url", modelNameKey = "fixture.model"

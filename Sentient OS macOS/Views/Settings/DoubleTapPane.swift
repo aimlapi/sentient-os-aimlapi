@@ -254,7 +254,7 @@ private struct DoubleTapCredentials: View {
                     .frame(width: 240)
                 }
                 if !provider.hasModelPresets || editingOtherModel || !isPreset {
-                    inputField(provider == .openRouter ? "provider/model-id"
+                    inputField(provider == .openRouter || provider == .aimlapi ? "provider/model-id"
                                : provider == .ollama ? "e.g. gemma4:e4b" : "model-id",
                                text: $model, label: "\(provider.name) model ID")
                     SettingsProse("Enter a model ID from \(provider.name) that supports images and text replies.")

@@ -5,7 +5,7 @@
 //  The ONE source of truth for the user's frontier-model choice (Settings → Frontier Model
 //  Choice): their ChatGPT subscription (the default), their Claude subscription (`claude -p`
 //  as the harness — see ClaudeCLI), or a custom OpenAI-Responses-compatible endpoint
-//  (OpenRouter, a local server, any base URL + model name + key).
+//  (OpenRouter, AI/ML API, a local server, any base URL + model name + key).
 //
 //  Key surface:
 //   - ModelBackend.current            → .sentient | .chatgpt | .claude | .custom (read fresh per run)
@@ -58,18 +58,20 @@ nonisolated enum ModelBackend: String, Sendable {
 /// The saved custom endpoint. All fields live in UserDefaults except the API key (Keychain).
 struct CustomProvider: Sendable {
 
-    /// The endpoint flavors. OpenRouter is a tab of its own; LM Studio is a preset under the
+    /// The endpoint flavors. OpenRouter and AI/ML API are tabs of their own; LM Studio is a preset under the
     /// pane's Custom tab that prefills the base URL (and carries the honest local-models
     /// warning) — the flavor also picks the context/corpus tier via `isLocal`. (Ollama was cut
     /// pre-ship: the translator should cover it identically, but untested options don't ship.)
     enum Preset: String, CaseIterable, Sendable {
         case openRouter = "openrouter"
+        case aimlapi = "aimlapi"
         case lmStudio = "lmstudio"
         case custom = "custom"
 
         var defaultBaseURL: String {
             switch self {
             case .openRouter: "https://openrouter.ai/api/v1"
+            case .aimlapi: "https://api.aimlapi.com/v1"
             case .lmStudio: "http://127.0.0.1:1234/v1"   // the URL LM Studio's own UI advertises
             case .custom: ""
             }
@@ -77,6 +79,10 @@ struct CustomProvider: Sendable {
 
         /// Local servers get the conservative 63k context assumption; remote endpoints ~120k.
         var isLocal: Bool { self == .lmStudio }
+
+        /// Hosted presets whose tab has no base URL field: the saved URL is ignored, so the
+        /// key in the Keychain only ever reaches the provider's own host.
+        var pinsBaseURL: Bool { self == .aimlapi }
     }
 
     var preset: Preset
@@ -118,9 +124,10 @@ struct CustomProvider: Sendable {
     static var current: CustomProvider {
         let d = UserDefaults.standard
         let preset = Preset(rawValue: d.string(forKey: presetKey) ?? "") ?? .openRouter
+        let savedBaseURL = (d.string(forKey: baseURLKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return CustomProvider(
             preset: preset,
-            baseURL: (d.string(forKey: baseURLKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
+            baseURL: preset.pinsBaseURL ? preset.defaultBaseURL : savedBaseURL,
             modelName: (d.string(forKey: modelNameKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
     }
 

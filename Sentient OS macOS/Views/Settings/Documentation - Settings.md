@@ -108,7 +108,7 @@ and live notification handlers follow the controls to this page.
 
 **Magic Reply.** The keyboard illustration links to Notch & Shortcuts for customization. Writing
 instructions and examples follow it. Change model opens AI Models & Accounts → Magic Reply. Its independent
-drafting-provider selection supports: covered Sentient route, OpenAI, OpenRouter,
+drafting-provider selection supports: covered Sentient route, OpenAI, OpenRouter, AI/ML API,
 Ollama, LM Studio, or another compatible endpoint. Custom endpoints expose API format and model
 controls; API keys are stored in Keychain. Custom reply instructions shape the draft.
 **Show writing examples in Finder** opens the editable one-time `writingstyle.md` snapshot. When no

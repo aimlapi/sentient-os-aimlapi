@@ -25,6 +25,8 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
     /// The one model that cleared the computer-use bar in the 2026-07-24 survey (~10 models,
     /// real tasks). Prefilled on the OpenRouter tab and named in its note.
     private static var kimiSlug: String { "moonshotai/kimi-k3" }
+    /// The same model under AI/ML API's id (its catalog names Moonshot models `moonshot/…`).
+    private static var aimlapiKimiSlug: String { "moonshot/kimi-k3" }
 
     let layout: Layout
     /// Whether the ChatGPT engine counts as healthy (wears the pill's active dot).
@@ -84,6 +86,7 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
                 case .chatgpt:    chatgptPanel()
                 case .claude:     claudePanel
                 case .openRouter: endpointPanel(for: .openRouter)
+                case .aimlapi:    endpointPanel(for: .aimlapi)
                 case .lmStudio:   endpointPanel(for: .lmStudio)
                 case .custom:     endpointPanel(for: .custom)
                 }
@@ -162,8 +165,12 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
         case .openRouter:
             if modelName.isEmpty { modelName = Self.kimiSlug }   // Kimi K3 forward
             baseURL = CustomProvider.Preset.openRouter.defaultBaseURL
+        case .aimlapi:
+            if modelName.isEmpty { modelName = Self.aimlapiKimiSlug }
+            baseURL = CustomProvider.Preset.aimlapi.defaultBaseURL
         case .lmStudio:
-            if baseURL.isEmpty || baseURL == CustomProvider.Preset.openRouter.defaultBaseURL {
+            if baseURL.isEmpty || baseURL == CustomProvider.Preset.openRouter.defaultBaseURL
+                || baseURL == CustomProvider.Preset.aimlapi.defaultBaseURL {
                 baseURL = CustomProvider.Preset.lmStudio.defaultBaseURL
             }
         default:
@@ -208,7 +215,7 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
         case .chatgpt: .chatgpt
         case .claude: .claude
         case .sentient: .sentient
-        case .openRouter, .lmStudio, .custom: .custom
+        case .openRouter, .aimlapi, .lmStudio, .custom: .custom
         }
     }
 
@@ -285,12 +292,14 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
         }
     }
 
-    // MARK: - Configurable endpoints (OpenRouter · Custom + its local presets)
+    // MARK: - Configurable endpoints (OpenRouter · AI/ML API · Custom + its local presets)
 
     private func endpointPanel(for preset: CustomProvider.Preset) -> some View {
         ModelSelectionPanel(title: preset == .openRouter ? "OpenRouter"
+                            : preset == .aimlapi ? "AI/ML API"
                             : preset == .lmStudio ? "LM Studio" : "Your endpoint",
                             subtitle: preset == .openRouter ? "Choose a model with your own OpenRouter API key."
+                            : preset == .aimlapi ? "Choose a model with your own AI/ML API key."
                             : preset == .lmStudio ? "Use an image-capable model running on this Mac."
                             : "Connect a model that supports the OpenAI Responses API.", centered: false) {
             VStack(alignment: .leading, spacing: 18) {
@@ -302,8 +311,8 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
                     } else { modelGuidance }
                 }
 
-                // OpenRouter's base URL is fixed — no field, the tab pins it itself.
-                if preset != .openRouter {
+                // OpenRouter's and AI/ML API's base URLs are fixed — no field, the tab pins them.
+                if preset != .openRouter && preset != .aimlapi {
                     fieldRow(label: "BASE URL",
                              placeholder: preset == .lmStudio
                                  ? CustomProvider.Preset.lmStudio.defaultBaseURL
@@ -312,11 +321,14 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
                 }
                 fieldRow(label: "MODEL",
                          placeholder: preset == .openRouter ? Self.kimiSlug
+                             : preset == .aimlapi ? Self.aimlapiKimiSlug
                              : preset == .lmStudio ? "the model id shown in LM Studio"
                              : "the model id your server expects",
                          text: $modelName)
-                secureRow(label: preset == .openRouter ? "OPENROUTER API KEY" : "API KEY",
-                          placeholder: preset == .openRouter ? "sk-or-…" : "optional for keyless servers")
+                secureRow(label: preset == .openRouter ? "OPENROUTER API KEY"
+                              : preset == .aimlapi ? "AI/ML API KEY" : "API KEY",
+                          placeholder: preset == .openRouter ? "sk-or-…"
+                              : preset == .aimlapi ? "from aimlapi.com/app/keys" : "optional for keyless servers")
 
                 reasoningField
 
@@ -423,7 +435,8 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
     @ViewBuilder private func fieldLabel(_ label: String) -> some View {
         if formStyle {
             Text(["BASE URL": "Base URL", "MODEL": "Model", "REASONING": "Reasoning",
-                  "API KEY": "API key", "OPENROUTER API KEY": "OpenRouter API key"][label] ?? label)
+                  "API KEY": "API key", "OPENROUTER API KEY": "OpenRouter API key",
+                  "AI/ML API KEY": "AI/ML API key"][label] ?? label)
                 .font(.system(size: 14, weight: .medium)).foregroundStyle(.white)
         } else {
             MonoCaps(label, size: 8.5, tracking: 2.0, color: Theme.Ink.deepMuted)
@@ -447,8 +460,9 @@ struct FrontierEnginePicker<ChatGPTPanel: View>: View {
     private func runTest(preset: CustomProvider.Preset) {
         // A pending probe cannot borrow the previous preset's ready state for Continue.
         verified = false
-        // OpenRouter's URL is pinned (no field on that tab); elsewhere only fill an empty one.
-        if preset == .openRouter {
+        // OpenRouter's and AI/ML API's URLs are pinned (no field on those tabs); elsewhere only
+        // fill an empty one.
+        if preset == .openRouter || preset == .aimlapi {
             baseURL = preset.defaultBaseURL
         } else if baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             baseURL = preset.defaultBaseURL

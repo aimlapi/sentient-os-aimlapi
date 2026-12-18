@@ -5,7 +5,7 @@
 import Foundation
 
 nonisolated enum FrontierEngineTab: String, CaseIterable, Identifiable {
-    case sentient, chatgpt, claude, openRouter, lmStudio, custom
+    case sentient, chatgpt, claude, openRouter, aimlapi, lmStudio, custom
     var id: Self { self }
 
     /// Temporary presentation gate. Runtime support and saved provider choices stay intact.
@@ -21,6 +21,7 @@ nonisolated enum FrontierEngineTab: String, CaseIterable, Identifiable {
         case .custom:
             switch preset {
             case .openRouter: self = .openRouter
+            case .aimlapi: self = .aimlapi
             case .lmStudio: self = .lmStudio
             case .custom: self = .custom
             }
@@ -33,6 +34,7 @@ nonisolated enum FrontierEngineTab: String, CaseIterable, Identifiable {
         case .chatgpt: return "ChatGPT Subscription"
         case .claude: return "Claude Subscription"
         case .openRouter: return "OpenRouter"
+        case .aimlapi: return "AI/ML API"
         case .lmStudio: return "LM Studio"
         case .custom: return "Custom"
         }
@@ -44,7 +46,7 @@ nonisolated enum FrontierEngineTab: String, CaseIterable, Identifiable {
         case .chatgpt: return nil
         case .claude: return "beta"
         case .lmStudio, .custom: return "local"
-        case .openRouter: return nil
+        case .openRouter, .aimlapi: return nil
         }
     }
 }

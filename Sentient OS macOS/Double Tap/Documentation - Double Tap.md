@@ -38,7 +38,7 @@ pointer, your knowledge base including selected one-time writing examples, and y
 through Sentient's relay to generate the draft. This is cloud drafting; the local understanding stage
 has a different data path.
 
-You can instead use your own OpenAI or OpenRouter API key, Ollama, LM Studio, or a compatible endpoint.
+You can instead use your own OpenAI, OpenRouter or AI/ML API key, Ollama, LM Studio, or a compatible endpoint.
 Custom endpoints support **Responses or Chat Completions**. Choose a model that can understand images
 and handle the supplied context. When the endpoint and compatible model run on your Mac, drafting
 stays on your Mac; hosted endpoints follow your chosen provider's processing settings.

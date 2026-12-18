@@ -2,7 +2,7 @@
 
 Sentient separates local understanding from the model that puts it to work. Choose your ChatGPT
 subscription (the default), your **Claude subscription**, or a compatible **Responses API** endpoint
-such as OpenRouter, LM Studio or a self-hosted server. Claude uses `claude -p` for structured work
+such as OpenRouter, AI/ML API, LM Studio or a self-hosted server. Claude uses `claude -p` for structured work
 and its subscription bridge for computer tasks; ChatGPT and custom models use the Codex runtime.
 All three choices power knowledge organization, proactive intelligence and Sidekick through the same
 computer-use runtime. **A ChatGPT or Claude subscription is optional:** Apple Mail and Apple Calendar
@@ -31,10 +31,12 @@ State lives in UserDefaults (`model.backend`, `model.custom.preset` / `baseURL` 
 `reasoning` / `visionVerified`) except the API key (`Keychain`, account `model.custom.apiKey`).
 Uninstall destroys it; FactoryReset keeps it (a setup choice, not a learning).
 
-## The five engines
+## The six engines
 
 ChatGPT Subscription (recommended) · Claude Subscription (its own sign-in panel and plan chip; see the ClaudeCLI doc) ·
-OpenRouter (base URL pinned; Kimi K3 pre-entered) · LM Studio (local; runs through the translator) ·
+OpenRouter (base URL pinned; Kimi K3 pre-entered) · AI/ML API (base URL pinned to
+`https://api.aimlapi.com/v1` in `CustomProvider.current` too, so a stale saved URL can't receive the key;
+`moonshot/kimi-k3` pre-entered; runs through the translator) · LM Studio (local; runs through the translator) ·
 Custom (any `/v1/responses` endpoint; runs through the translator). The two subscription engines have
 the hosted connectors; `CustomProvider.needsTranslator` is true for every preset except OpenRouter,
 whose server speaks codex's dialect natively.

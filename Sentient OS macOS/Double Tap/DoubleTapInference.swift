@@ -4,8 +4,8 @@
 //
 //  The one model call behind Double Tap: a screenshot of the user's screen + the ENTIRE knowledge
 //  base + the drafting instructions → either the reply to paste or a "not a reply box" verdict.
-//  Settings selects Sentient's relay (default), OpenAI, OpenRouter, or a compatible endpoint
-//  (including Ollama and LM Studio). Direct providers use their own optional Keychain key and
+//  Settings selects Sentient's relay (default), OpenAI, OpenRouter, AI/ML API, or a compatible
+//  endpoint (including Ollama and LM Studio). Direct providers use their own optional Keychain key and
 //  model; the relay owns its model and caps. Routes stream Responses or Chat Completions with
 //  the same screenshot, knowledge and custom reply instructions. They bypass
 //  the FrontierRun seam on purpose: a `codex exec` spawn costs seconds and this feature is judged
@@ -21,6 +21,18 @@
 import Foundation
 
 enum DoubleTapInference {
+    /// Keeps a pinned provider's key on its own host: a redirect that changes scheme or host
+    /// is refused, so the Authorization header never follows it elsewhere.
+    final class SameHostRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            let origin = task.originalRequest?.url
+            let sameHost = request.url?.scheme == origin?.scheme && request.url?.host == origin?.host
+            completionHandler(sameHost ? request : nil)
+        }
+    }
+
     // Preserve the existing Dev Tools keys while sharing the covered transport identity.
     static let defaultRelayURL = ScreenRelay.defaultURL
     static let relayURLKey = ScreenRelay.urlKey
@@ -34,7 +46,7 @@ enum DoubleTapInference {
         let provider = DoubleTapProvider.current
         switch provider {
         case .sentient: return relayURL == nil ? "relay URL not set (Dev Tools)" : nil
-        case .openAI, .openRouter, .ollama, .lmStudio, .custom:
+        case .openAI, .openRouter, .aimlapi, .ollama, .lmStudio, .custom:
             if provider.endpoint == nil { return Failure.invalidEndpoint.label }
             if provider.requiresKey && provider.apiKey == nil { return Failure.noKey(provider).label }
             return validModel(provider.model) ? nil : Failure.invalidModel.label
@@ -154,7 +166,7 @@ enum DoubleTapInference {
 
         let request: URLRequest
         switch provider {
-        case .openAI, .openRouter, .ollama, .lmStudio, .custom:
+        case .openAI, .openRouter, .aimlapi, .ollama, .lmStudio, .custom:
             request = try directRequest(provider: provider, model: model, key: provider.apiKey, image: screenshot,
                                         knowledgeBase: packed.text, customInstructions: customInstructions)
         case .sentient:
@@ -188,7 +200,9 @@ enum DoubleTapInference {
                 configuration.timeoutIntervalForRequest = idleTimeout
                 configuration.timeoutIntervalForResource = 35
                 configuration.urlCache = nil
-                let session = suppliedSession ?? URLSession(configuration: configuration)
+                let session = suppliedSession ?? URLSession(
+                    configuration: configuration,
+                    delegate: provider == .aimlapi ? SameHostRedirects() : nil, delegateQueue: nil)
                 if suppliedSession == nil { ownedSession = session }
                 let (bytes, nativeResponse) = try await session.bytes(for: request)
                 response = nativeResponse

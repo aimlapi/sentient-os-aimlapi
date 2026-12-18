@@ -205,7 +205,7 @@ struct OnboardingFrontierModelView: View {
             await codex.refreshInstalled()
             await codex.refreshLoginStatus()
             limitedPlan = CodexAuth.isLimited()
-        case .openRouter, .lmStudio, .custom:
+        case .openRouter, .aimlapi, .lmStudio, .custom:
             await codex.refreshInstalled()
         }
     }

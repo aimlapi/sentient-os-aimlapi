@@ -9,6 +9,7 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
     case sentient = "relay"
     case openAI = "directKey"
     case openRouter = "openRouter"
+    case aimlapi = "aimlapi"
     case ollama = "ollama"
     case lmStudio = "lmstudio"
     case custom = "custom"
@@ -33,6 +34,7 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
         case .sentient: "GPT-6.1 Sol · Covered by Sentient"
         case .openAI: "OpenAI API"
         case .openRouter: "OpenRouter API"
+        case .aimlapi: "AI/ML API"
         case .ollama: "Ollama"
         case .lmStudio: "LM Studio"
         case .custom: "OpenAI-compatible API"
@@ -43,6 +45,7 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
         case .sentient: "Sentient OS"
         case .openAI: "OpenAI"
         case .openRouter: "OpenRouter"
+        case .aimlapi: "AI/ML API"
         case .ollama: "Ollama"
         case .lmStudio: "LM Studio"
         case .custom: "Custom API"
@@ -50,8 +53,8 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
     }
 
     var hasCustomEndpoint: Bool { self == .ollama || self == .lmStudio || self == .custom }
-    var requiresKey: Bool { self == .openAI || self == .openRouter }
-    var hasModelPresets: Bool { self == .openAI || self == .openRouter }
+    var requiresKey: Bool { self == .openAI || self == .openRouter || self == .aimlapi }
+    var hasModelPresets: Bool { self == .openAI || self == .openRouter || self == .aimlapi }
     var baseURLKey: String { "doubletap.\(storageID).baseURL" }
     var apiFormatKey: String { "doubletap.\(storageID).api" }
     var api: API {
@@ -74,6 +77,7 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
         case .sentient: nil
         case .openAI: URL(string: "https://api.openai.com/v1/responses")!
         case .openRouter: URL(string: "https://openrouter.ai/api/v1/responses")!
+        case .aimlapi: URL(string: "https://api.aimlapi.com/v1/responses")!
         case .ollama, .lmStudio, .custom: Self.endpoint(baseURL: baseURL, api: api)
         }
     }
@@ -102,6 +106,7 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
         case .sentient: nil
         case .openAI: "doubletap.openai.apiKey"
         case .openRouter: "doubletap.openrouter.apiKey"
+        case .aimlapi: "doubletap.aimlapi.apiKey"
         case .ollama, .lmStudio, .custom: "doubletap.\(storageID).apiKey"
         }
     }
@@ -116,6 +121,7 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
         switch self {
         case .sentient, .openAI: "openai"
         case .openRouter: "openrouter"
+        case .aimlapi: "aimlapi"
         case .ollama, .lmStudio, .custom: rawValue
         }
     }
@@ -127,7 +133,8 @@ enum DoubleTapProvider: String, CaseIterable, Identifiable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
     func modelID(_ openAIModel: String) -> String {
-        self == .openRouter ? "openai/\(openAIModel)" : openAIModel
+        // OpenRouter and AI/ML API both name OpenAI models `openai/<id>`.
+        self == .openRouter || self == .aimlapi ? "openai/\(openAIModel)" : openAIModel
     }
 
     static let modelPresets: [(id: String, label: String)] = [

@@ -91,7 +91,7 @@ __FLOW_METHODS__
 // The production custom-provider implementation reads UserDefaults and Keychain.
 // Its readiness result is injected here; tab/preset identity uses its actual cases.
 @MainActor struct CustomProvider {
-    nonisolated enum Preset: String { case openRouter = "openrouter", lmStudio = "lmstudio", custom }
+    nonisolated enum Preset: String { case openRouter = "openrouter", aimlapi, lmStudio = "lmstudio", custom }
     static var usable = true
     static var current: Self { Self() }
     var isUsable: Bool { Self.usable }
@@ -221,7 +221,8 @@ __METHODS__
         let states: [(ModelBackend, CustomProvider.Preset, FrontierEngineTab)] = [
             (.sentient, .openRouter, .sentient),
             (.chatgpt, .openRouter, .chatgpt), (.claude, .openRouter, .claude),
-            (.custom, .openRouter, .openRouter), (.custom, .lmStudio, .lmStudio),
+            (.custom, .openRouter, .openRouter), (.custom, .aimlapi, .aimlapi),
+            (.custom, .lmStudio, .lmStudio),
             (.custom, .custom, .custom)
         ]
         for (backend, preset, expected) in states {
